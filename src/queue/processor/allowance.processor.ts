@@ -27,22 +27,6 @@ export class AllowanceProcessor implements OnModuleInit {
             },
         });
 
-        await this.queue.add(
-            "process-allowance",
-            {
-                message: `Processing allowance due allowances`,
-            },
-            {
-                repeat: {pattern : "0 0 * * *"},
-                // repeat: { pattern: "*/1 * * * *" },
-                jobId:"daily-allowance-payout",
-                removeOnComplete: true
-            }
-        )
-        console.log("scheduled allowances to process every midnight")
-    }
-
-    async addJob(data: any) {
         const existing = await this.queue.getRepeatableJobs();
         if (!existing.some(j => j.id === 'daily-allowance-payout')) {
             await this.queue.add(
@@ -58,5 +42,12 @@ export class AllowanceProcessor implements OnModuleInit {
         } else {
             this.logger.log("⏩ Allowance schedule already exists");
         }
+    }
+
+    async addJob(data: any) {
+        await this.queue.add('send-allowance', data, {
+            removeOnComplete: true,
+            attempts: 3,
+        });
     }
 }
