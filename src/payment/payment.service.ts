@@ -13,7 +13,7 @@ export class PaymentService {
         this.baseURL = "https://api.xoropay.com"
         this.apiKey = process.env.XORO_SECRET_KEY||""
         this.redirectUrl= process.env.REDIRECT_URL ||"http://localhost:8080/dashboard"
-        this.notif = process.env.NOTIF_URL ||"https://6c1ba6db3892.ngrok-free.app/api/v1/wallet/webhook",
+        this.notif = process.env.NOTIF_URL ||"https://6c1ba6db3892.ngrok-free.app/api/v1/wallet/webhook"
     }
     async getAllBanks(){
         try{
