@@ -43,9 +43,20 @@ export class AllowanceProcessor implements OnModuleInit {
     }
 
     async addJob(data: any) {
-        await this.queue.add('send-allowance', data, {
-            removeOnComplete: true,
-            attempts: 3,
-        });
+        const existing = await this.queue.getRepeatableJobs();
+        if (!existing.some(j => j.id === 'daily-allowance-payout')) {
+            await this.queue.add(
+                "process-allowance",
+                { message: "Processing allowance due allowances" },
+                {
+                    repeat: { pattern: "0 0 * * *" },
+                    jobId: "daily-allowance-payout",
+                    removeOnComplete: true
+                }
+            );
+            this.logger.log("✅ Scheduled allowances to process every midnight");
+        } else {
+            this.logger.log("⏩ Allowance schedule already exists");
+        }
     }
 }
