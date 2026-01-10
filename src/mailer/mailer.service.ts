@@ -25,7 +25,7 @@ export class MailerService {
         this.resend = new Resend(process.env.RESEND_API_KEY)
     }
     private loadTemplate(templateName: Template, variables?: Record<string, string>): string {
-        const filePath = path.join(__dirname,".","templates",templateName)
+        const filePath = path.join(process.cwd(), 'src', 'mailer', 'templates',templateName)
         let html = fs.readFileSync(filePath, 'utf8');
 
         // replace placeholders like {{name}} or {{amount}}
@@ -57,10 +57,12 @@ export class MailerService {
                     subject,
                     html,
                 });
+                console.log(`Successfully sent email: ${info.email}`);
             } catch (err) {
                 console.error("SMTP error:", err);
             }
         }catch(err){
+          console.error("SMTP error:", err);
             throw new InternalServerErrorException("Error sending email");
         }
     }

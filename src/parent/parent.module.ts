@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { ParentService } from './parent.service';
 import { ParentController } from './parent.controller';
 import {MongooseModule} from "@nestjs/mongoose";
@@ -10,8 +10,9 @@ import {AuthModule} from "../auth/auth.module";
 import {WalletModule} from "../wallet/wallet.module";
 
 @Module({
-  imports: [MongooseModule.forFeature([{ name: Parent.name, schema: ParentSchema }]),MailerModule, JwtServiceModule, ChildModule, AuthModule, WalletModule],
+  imports: [MongooseModule.forFeature([{ name: Parent.name, schema: ParentSchema }]),MailerModule, JwtServiceModule, forwardRef(()=>ChildModule), AuthModule, WalletModule],
   providers: [ParentService],
-  controllers: [ParentController]
+  controllers: [ParentController],
+  exports: [ParentService],
 })
 export class ParentModule {}

@@ -34,7 +34,7 @@ export class WalletService {
         return wallet;
     }
 
-    async triggerPayout(parentId: Types.ObjectId,account_details:{number:string, code:string, name:string},amount:number){
+    async triggerPayout(parentId: Types.ObjectId|string,account_details:{number:string, code:string, name:string},amount:number){
         const wallet = await this.walletModel.findOne({
             parent:new Types.ObjectId(parentId)
         }).populate("parent").exec()
@@ -54,16 +54,35 @@ export class WalletService {
     }
 
     async verifyWebhookSignature(payload, signature) {
+      console.log("secret_kay:",this.secret_key)
         const expectedSignature = crypto
             .createHmac('sha256', this.secret_key)
-            .update(payload)
-            .digest('hex');
+            .update(payload,'utf8')
+            .digest('base64');
+        console.log(`signature: ${signature}, expectedSignature: ${expectedSignature}`);
 
         return crypto.timingSafeEqual(
             Buffer.from(signature),
             Buffer.from(expectedSignature)
         );
     }
+
+  // async verifyWebhookSignature(payload: string, signature: string) {
+  //   const expectedSignature = crypto
+  //     .createHmac('sha256', this.secret_key)
+  //     .update(payload)
+  //     .digest('base64'); // 👈 IMPORTANT
+  //
+  //   console.log(expectedSignature, signature);
+  //   const sigBuffer = Buffer.from(signature, 'base64');
+  //   const expectedBuffer = Buffer.from(expectedSignature, 'base64');
+  //
+  //   if (sigBuffer.length !== expectedBuffer.length) {
+  //     return false; // avoid throwing error
+  //   }
+  //
+  //   return crypto.timingSafeEqual(sigBuffer, expectedBuffer);
+  // }
 
 
     async createTransactionHistory(walletId: Types.ObjectId, historyData:{type:"credit"|"debit",amount:number,description?:string,reference:string,status: Status}){
@@ -76,6 +95,7 @@ export class WalletService {
                 (h) => h.reference === historyData.reference
             );
             if (existingRef) {
+              console.log(existingRef)
                 return {
                     success: false,
                     message: "Duplicate transaction reference",

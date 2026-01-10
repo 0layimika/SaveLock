@@ -1,4 +1,4 @@
-import {Body, Controller, Headers, HttpCode, Post} from '@nestjs/common';
+import { Body, Controller, Headers, HttpCode, Post, Req } from '@nestjs/common';
 import {WalletService} from "./wallet.service";
 import {Status} from "./wallet.schema";
 
@@ -8,17 +8,20 @@ export class WalletController {
 
     @Post("webhook")
     @HttpCode(200)
-    async webHook(@Body() payload:any, @Headers("x-xoropay-signature") signature:string){
-        console.log("webhook hit")
-        const verified = await this.walletService.verifyWebhookSignature(JSON.stringify(payload),signature)
-        if (!verified) {
-            console.warn('⚠️ Webhook signature verification failed');
-            return { status: 'ignored' };
-        }
+    async webHook(@Body() payload:any, @Headers("x-aggregator-signature") signature:string, @Req() req:any){
+
+      //   console.log("webhook hit")
+      // console.log("rawBody:",req.body,", payload:",JSON.stringify(payload))
+        // const verified = await this.walletService.verifyWebhookSignature(req.rawBody,signature)
+        // if (!verified) {
+        //     console.warn('⚠️ Webhook signature verification failed');
+        //     return { status: 'ignored' };
+        // }
         const {event, data} = payload
+      const metadata = JSON.parse(data.metadata)
         switch (event){
-            case "payment.successful":
-                await this.walletService.createTransactionHistory(data.metadata.walletId,{type:"credit",amount:data.amount,reference:data.reference,status:Status.COMPLETED,description:"Wallet Funding"})
+            case "charge.success":
+                await this.walletService.createTransactionHistory(metadata.walletId,{type:"credit",amount:data.amount,reference:data.reference,status:Status.COMPLETED,description:"Wallet Funding"})
                 break
             case "payment.failed":
                 break

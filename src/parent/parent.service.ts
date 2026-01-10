@@ -330,4 +330,13 @@ export class ParentService {
             return false
         }
     }
+
+    async getParentbyID(parent_id:string){
+      try{
+        const parent = this.parentModel.findById(parent_id)
+        return parent
+      }catch(err){
+        throw new InternalServerErrorException(err.message)
+      }
+    }
 }

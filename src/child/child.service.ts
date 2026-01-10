@@ -1,18 +1,25 @@
-import {Injectable, InternalServerErrorException, NotFoundException} from '@nestjs/common';
+import { forwardRef, Inject, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import {InjectModel} from "@nestjs/mongoose";
 import {Child, ChildDocument} from "./child.schema";
 import {Model} from "mongoose";
 import {CreateChildDto, UpdateChildDto} from "./dto/createchild.dto";
 import {WalletService} from "../wallet/wallet.service";
 import {calculateNextPay} from "../utils/calculatenext";
+import { ParentService } from '../parent/parent.service';
 
 @Injectable()
 export class ChildService {
     constructor(@InjectModel(Child.name) private childModel:Model<ChildDocument>,
-                private readonly walletService: WalletService) {
+                private readonly walletService: WalletService,
+                @Inject(forwardRef(() => ParentService))
+                private readonly parentService: ParentService,) {
     }
 
     async create(dto: CreateChildDto, parent_id: string) {
+      const parent = await this.parentService.getParentbyID(parent_id);
+      if (!parent) {
+        throw new InternalServerErrorException("Parent not found");
+      }
         const child = await this.childModel.create({
             account_details: {
                 number: dto.number,
@@ -23,6 +30,11 @@ export class ChildService {
             parent_id,
             nextPay: dto.startAt,
         });
+        if(new Date(dto.startAt) <= new Date()) {
+          this.walletService.triggerPayout(parent_id,{number:dto.number,code:dto.code,name:dto.account_name},dto.amount)
+          child.nextPay=calculateNextPay(child.frequency)
+          child.save()
+        }
         return child;
     }
 
