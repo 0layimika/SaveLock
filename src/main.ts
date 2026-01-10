@@ -10,7 +10,7 @@ async function bootstrap() {
   app.useGlobalPipes(new ValidationPipe());
   app.setGlobalPrefix("api/v1")
   app.enableCors({
-    origin: ['http://localhost:8080'], // React dev server
+    origin: ['http://localhost:8080',"https://kiddo-cash.onrender.com"], // React dev server
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
     credentials: true,
   })
