@@ -34,7 +34,7 @@ export class ParentService {
             password:hashedpassword,
         })
         const otp = await this.createOTP(dto.email)
-        await this.mailer.sendEmail(dto.email,"Verify Your Email",Template.OTP,{otp:otp})
+        // await this.mailer.sendEmail(dto.email,"Verify Your Email",Template.OTP,{otp:otp})
         return {
           statusCode: 201,
           message:
