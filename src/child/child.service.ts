@@ -31,9 +31,11 @@ export class ChildService {
             nextPay: dto.startAt,
         });
         if(new Date(dto.startAt) <= new Date()) {
-          this.walletService.triggerPayout(parent_id,{number:dto.number,code:dto.code,name:dto.account_name},dto.amount)
-          child.nextPay=calculateNextPay(child.frequency)
-          child.save()
+          const paid = await this.walletService.triggerPayout(parent_id,{number:dto.number,code:dto.code,name:dto.account_name},dto.amount)
+          if(paid){
+            child.nextPay=calculateNextPay(child.frequency)
+            child.save()
+          }
         }
         return child;
     }

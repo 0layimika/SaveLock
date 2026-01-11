@@ -16,7 +16,7 @@ export class MailerService {
         this.transporter = nodemailer.createTransport({
             host:process.env.SMTP_HOST,
             port:Number(process.env.SMTP_PORT)||587,
-            secure:false,
+            secure:true,
             auth:{
                 user: process.env.SMTP_USER,
                 pass: process.env.SMTP_PASS
@@ -42,7 +42,7 @@ export class MailerService {
             const html = this.loadTemplate(template, variables);
             // const {data, error} = await this.resend.emails.send({
             //     from: "Kids Payroll <onboarding@resend.dev>",
-            //     to: "divydafrica@gmail.com",
+            //     to: to,
             //     subject,
             //     html
             // })
