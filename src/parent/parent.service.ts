@@ -36,10 +36,11 @@ export class ParentService {
         const otp = await this.createOTP(dto.email)
         await this.mailer.sendEmail(dto.email,"Verify Your Email",Template.OTP,{otp:otp})
         return {
-            statusCode: 201,
-            message:"User registered successfully. An OTP has been sent to your mail for verification.",
-            data:newParent
-        }
+          statusCode: 201,
+          message:
+            'User registered successfully. An OTP has been sent to your mail for verification.',
+          data: { newParent,otp:otp },
+        };
 
     }
 
